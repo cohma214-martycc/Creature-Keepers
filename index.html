@@ -1951,11 +1951,23 @@ function seg(containerId, options, current, onpick, labelFn){
   });
 }
 function buildSettings(){
+  // Manual difficulty controls are ignored while "Grows by itself" is on.
+  // Adjusting any of them means the player wants manual control, so turn
+  // auto-ramp off and refresh its toggle so the change actually takes effect.
+  function manual(setter){
+    return v=>{
+      setter(v);
+      if(S.autoDiff){
+        S.autoDiff = false;
+        seg('segAuto', [true,false], S.autoDiff, v=>{ S.autoDiff=v; }, v=>v?'On':'Off');
+      }
+    };
+  }
   seg('segAuto', [true,false], S.autoDiff, v=>{ S.autoDiff=v; }, v=>v?'On':'Off');
-  seg('segReveal', [1000,2000,3000,5000], S.revealMs, v=>{ S.revealMs=v; }, v=>(v/1000)+'s');
-  seg('segRules', [1,2,3,4], S.ruleCount, v=>{ S.ruleCount=v; });
-  seg('segCreatures', [4,5,6], S.creatureCount, v=>{ S.creatureCount=v; });
-  seg('segPens', [2,3], S.penCount, v=>{ S.penCount=v; });
+  seg('segReveal', [1000,2000,3000,5000], S.revealMs, manual(v=>{ S.revealMs=v; }), v=>(v/1000)+'s');
+  seg('segRules', [1,2,3,4], S.ruleCount, manual(v=>{ S.ruleCount=v; }));
+  seg('segCreatures', [4,5,6], S.creatureCount, manual(v=>{ S.creatureCount=v; }));
+  seg('segPens', [2,3], S.penCount, manual(v=>{ S.penCount=v; }));
   seg('segRevealLoc', ['creature','tray'], S.revealLoc, v=>{ S.revealLoc=v; el('tray').classList.toggle('on', v==='tray'); }, v=>v==='creature'?'Off':'On');
   seg('segHowto', [true,false], S.showHowto, v=>{ S.showHowto=v; }, v=>v?'On':'Off');
   seg('segSound', [true,false], S.sound, v=>{ S.sound=v; }, v=>v?'On':'Off');
